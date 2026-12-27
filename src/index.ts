@@ -1,4 +1,4 @@
-import { generateSvgCalendar } from "./calendar";
+import { generateSvgCalendar, type Theme } from "./calendar";
 
 // gencal Cloudflare Worker.
 // Routes:
@@ -30,8 +30,13 @@ function isValidYearMonth(year: number, month: number): boolean {
   return year >= MIN_YEAR && year <= MAX_YEAR && month >= 1 && month <= 12;
 }
 
-function svgResponse(year: number, month: number, cacheControl: string): Response {
-  return new Response(generateSvgCalendar(year, month), {
+function svgResponse(
+  year: number,
+  month: number,
+  theme: Theme,
+  cacheControl: string,
+): Response {
+  return new Response(generateSvgCalendar(year, month, theme), {
     headers: {
       "content-type": "image/svg+xml",
       "cache-control": cacheControl,
@@ -41,12 +46,13 @@ function svgResponse(year: number, month: number, cacheControl: string): Respons
 
 export function handleRequest(request: Request): Response {
   const url = new URL(request.url);
+  const theme = url.searchParams.get("theme") === "dark" ? "dark" : "light";
   const segments = url.pathname.split("/").filter((s) => s.length > 0);
 
   // GET / -> current month.
   if (segments.length === 0) {
     const now = new Date();
-    return svgResponse(now.getUTCFullYear(), now.getUTCMonth() + 1, NO_CACHE);
+    return svgResponse(now.getUTCFullYear(), now.getUTCMonth() + 1, theme, NO_CACHE);
   }
 
   // GET /<year>/<month> -> specified month.
@@ -56,7 +62,7 @@ export function handleRequest(request: Request): Response {
     if (year === null || month === null || !isValidYearMonth(year, month)) {
       return new Response(INVALID_MESSAGE, { status: 400 });
     }
-    return svgResponse(year, month, IMMUTABLE_CACHE);
+    return svgResponse(year, month, theme, IMMUTABLE_CACHE);
   }
 
   return new Response(NOT_FOUND_MESSAGE, { status: 404 });

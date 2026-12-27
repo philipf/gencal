@@ -25,7 +25,8 @@ Use these terms consistently in issues, tests, commits, and code.
   row) or a **day cell** (a day number, or empty for padding days outside the
   month).
 - **Weekend shading** — Saturday/Sunday day cells (grid columns 5–6) are shaded
-  light grey at `opacity="0.3"`.
+  light grey at `opacity="0.3"` by default or white at `opacity="0.08"` with
+  `?theme=dark`.
 - **Title** — the bold, centered "{Month} {Year}" heading above the grid.
 - **Current-month route** (`GET /`) — returns the Calendar for the month in which
   the request is served. Time-sensitive; never cached (`no-store`).

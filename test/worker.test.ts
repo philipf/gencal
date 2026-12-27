@@ -27,6 +27,29 @@ describe("routing", () => {
   });
 });
 
+describe("calendar themes", () => {
+  it.each(["/", "/2023/05"])("renders a dark calendar at %s", async (path) => {
+    const res = get(`${path}?theme=dark`);
+    expect(res.headers.get("cache-control")).toBe(
+      get(path).headers.get("cache-control"),
+    );
+    const svg = await res.text();
+    expect(svg).toContain('<rect width="100%" height="100%" fill="#1e1e1e"');
+    expect(svg).toContain('fill="#e0e0e0"');
+    expect(svg).toContain('stroke="#666"');
+    expect(svg).toContain('fill="white" opacity="0.08"');
+  });
+
+  it("keeps the default light calendar for light and unknown themes", async () => {
+    const svg = await get("/2023/5").text();
+    expect(svg).not.toContain('<rect width="100%"');
+    expect(svg).toContain('fill="black"');
+    expect(svg).toContain('stroke="grey"');
+    expect(await get("/2023/5?theme=light").text()).toBe(svg);
+    expect(await get("/2023/5?theme=unknown").text()).toBe(svg);
+  });
+});
+
 describe("caching", () => {
   it("does not cache the current-month route", () => {
     const res = get("/");

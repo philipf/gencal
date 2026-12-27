@@ -31,7 +31,25 @@ const MONTH_NAMES = [
 const CELL_SIZE = 90;
 const HEADER_HEIGHT = 20;
 const FONT_FAMILY = "Arial";
-const FONT_FILL = "black";
+
+const THEMES = {
+  light: {
+    background: null,
+    text: "black",
+    grid: "grey",
+    weekend: "lightgrey",
+    weekendOpacity: 0.3,
+  },
+  dark: {
+    background: "#1e1e1e",
+    text: "#e0e0e0",
+    grid: "#666",
+    weekend: "white",
+    weekendOpacity: 0.08,
+  },
+};
+
+export type Theme = keyof typeof THEMES;
 
 /**
  * Build a month grid as weeks of 7 day-numbers, Monday-first.
@@ -68,22 +86,30 @@ export function monthCalendar(year: number, month: number): number[][] {
 
 /**
  * Generate an SVG calendar for the given year and month (month is 1-12).
- * Visually equivalent to the original svgwrite output.
+ * The light theme preserves the original transparent background.
  */
-export function generateSvgCalendar(year: number, month: number): string {
+export function generateSvgCalendar(
+  year: number,
+  month: number,
+  theme: Theme = "light",
+): string {
+  const colors = THEMES[theme];
   const weeks = monthCalendar(year, month);
 
   const width = CELL_SIZE * 7 + 20;
   const height = HEADER_HEIGHT + CELL_SIZE * (weeks.length + 1);
 
   const parts: string[] = [];
+  if (colors.background) {
+    parts.push(`<rect width="100%" height="100%" fill="${colors.background}" />`);
+  }
 
   // Centred, bold title: "{Month} {Year}".
   const titleText = `${MONTH_NAMES[month - 1].toUpperCase()} ${year}`;
   const titleX = (CELL_SIZE * 7) / 2 + 10;
   const titleY = HEADER_HEIGHT / 2 + 10;
   parts.push(
-    `<text x="${titleX}" y="${titleY}" font-size="20px" fill="${FONT_FILL}" ` +
+    `<text x="${titleX}" y="${titleY}" font-size="20px" fill="${colors.text}" ` +
       `text-anchor="middle" font-weight="bold" font-family="${FONT_FAMILY}">${titleText}</text>`,
   );
 
@@ -99,7 +125,7 @@ export function generateSvgCalendar(year: number, month: number): string {
       // Cell border.
       parts.push(
         `<rect x="${cellX}" y="${cellY}" width="${CELL_SIZE}px" height="${cellH}px" ` +
-          `stroke-width="0.5" stroke="grey" fill="none" />`,
+          `stroke-width="0.5" stroke="${colors.grid}" fill="none" />`,
       );
 
       // Cell text: weekday name (header) or day number (if part of the month).
@@ -113,7 +139,7 @@ export function generateSvgCalendar(year: number, month: number): string {
           : HEADER_HEIGHT + 40 + (row - 1) * CELL_SIZE + 13;
         const content = isHeader ? DAY_NAMES[col] : String(dayNumber);
         parts.push(
-          `<text x="${textX}" y="${textY}" font-size="${fontSize}" fill="${FONT_FILL}" ` +
+          `<text x="${textX}" y="${textY}" font-size="${fontSize}" fill="${colors.text}" ` +
             `font-weight="${fontWeight}" font-family="${FONT_FAMILY}">${content}</text>`,
         );
       }
@@ -122,7 +148,8 @@ export function generateSvgCalendar(year: number, month: number): string {
       if (!isHeader && (col === 5 || col === 6)) {
         parts.push(
           `<rect x="${cellX}" y="${cellY}" width="${CELL_SIZE}px" height="${cellH}px" ` +
-            `stroke-width="0.5" stroke="grey" fill="lightgrey" opacity="0.3" />`,
+            `stroke-width="0.5" stroke="${colors.grid}" ` +
+            `fill="${colors.weekend}" opacity="${colors.weekendOpacity}" />`,
         );
       }
     }

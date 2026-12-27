@@ -20,6 +20,10 @@ Calendar for the current month:
 Calendar for a specific month (`/<year>/<month>`):
 <https://gencal.notnot.uk/2023/5>
 
+Add `?theme=dark` to either URL for light text on a dark background, e.g.
+<https://gencal.notnot.uk/2023/5?theme=dark>. Omitting `theme`, using
+`theme=light`, or passing an unknown theme keeps the transparent background.
+
 ## Implementation
 
 gencal is a [TypeScript](https://www.typescriptlang.org/) [Cloudflare Worker](https://developers.cloudflare.com/workers/).
